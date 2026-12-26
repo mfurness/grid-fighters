@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grid Fighters: Ultimate Showdown</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Four in a row meets a 1990s arcade fighting game. Eight fighters, eight living arenas, seven modes. Free to play in your browser.">
+<meta name="theme-color" content="#0a0418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grid Fighters">
+<meta property="og:title" content="Grid Fighters: Ultimate Showdown">
+<meta property="og:description" content="Four in a row meets a 1990s arcade fighting game. Free to play in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" tabindex="0" role="application" aria-label="Grid Fighters: Ultimate Showdown. Use the arrow keys and Enter in menus. In a match use A and D to aim, Space to drop and Q for the special ability."></canvas>
+</main>
+<p id="live" class="sr" aria-live="polite"></p>
+<div id="boot">INSERT COIN...</div>
+<noscript><div id="boot">GRID FIGHTERS NEEDS JAVASCRIPT TO RUN.</div></noscript>
+<script src="ai.js"></script>
+<script src="gfx.js"></script>
+<script src="characters.js"></script>
+<script src="animations.js"></script>
+<script src="arenas.js"></script>
+<script src="audio.js"></script>
+<script src="progression.js"></script>
+<script src="ui.js"></script>
+<script src="game.js"></script>
+<script src="screens.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
