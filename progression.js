@@ -6,9 +6,9 @@
   const GF = window.GF, KEY = 'grid-fighters-save-v1';
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fresh = () => ({
-    v: 1, xp: 0, settings: { sfx: .8, music: .6, ambient: .6, reducedMotion: !!reduce, shake: true, flashes: false, timer: true, level: 0, vibrate: true },
+    v: 1, xp: 0, settings: { sfx: .8, music: .6, ambient: .6, reducedMotion: !!reduce, shake: true, flashes: false, timer: true, level: 0, vibrate: true, speed: 0 },
     stats: { matches: 0, wins: 0, losses: 0, draws: 0, streak: 0, best: 0, kos: 0, perfect: 0, specials: 0, combos: 0, crits: 0, traps: 0, fastest: 0, time: 0, lines: {} },
-    f: {}, arenas: {}, cards: {}, ach: {}, fresh: {}, story: { clears: {}, boss: 0, run: null }, survival: { best: 0, score: 0, who: '' }, blitz: { wins: 0, streak: 0, best: 0 }, daily: { log: {}, streak: 0, best: 0, last: '' }, levels: {}, nemesis: {}, versus: 0, trained: 0, tut: 0, costume: {}, last: { p1: 'blaze', p2: 'frost', arena: 'tokyo' }
+    f: {}, arenas: {}, cards: {}, ach: {}, fresh: {}, story: { clears: {}, boss: 0, run: null }, survival: { best: 0, score: 0, who: '' }, blitz: { wins: 0, streak: 0, best: 0 }, daily: { log: {}, streak: 0, best: 0, last: '' }, levels: {}, nemesis: {}, versus: 0, trained: 0, tut: 0, live: null, costume: {}, last: { p1: 'blaze', p2: 'frost', arena: 'tokyo' }
   });
   const merge = (a, b) => { for (const k in b) if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else if (b[k] !== undefined) a[k] = b[k]; return a; };
   const S = GF.Save = {

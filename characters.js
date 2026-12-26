@@ -250,12 +250,14 @@
     phantom: ['...#####...', '..#######..', '.#########.', '.#..###..#.', '.#..###..#.', '.#########.', '.####.####.', '.#########.', '.#########.', '.##.###.##.', '.#...#...#.'],
     zero: ['#.........#', '##.......##', '.##.....##.', '.####.####.', '..#######..', '..#..#..#..', '..##.#.##..', '..#######..', '...#####...', '...#.#.#...', '.....#.....']
   };
+  // token colours that match each costume, used when both players pick the same fighter
+  const TC = { blaze: ['#ff4a1c', '#3c8cff', '#b43cf0'], frost: ['#4cc8ff', '#ff78b8', '#e8b83c'], volt: ['#ffd21c', '#ff4a2c', '#3ce08a'], shadow: ['#8c4cff', '#e4e4f4', '#e02c3c'], titan: ['#3f74e8', '#e83040', '#f0c03c'], nova: ['#ff3cc0', '#2ce0c8', '#ffc83c'], venom: ['#6fe02c', '#e08030', '#8c5cff'], phantom: ['#b8f0e0', '#a06aff', '#ff9a2c'], zero: ['#e81c3c', '#5c8cff', '#f0b83c'] };
   const tokC = {};
   function token(def, alt, size, player, ghost) { // a bevelled arcade coin
-    const k = [def.id, alt, size, player, ghost].join(); if (tokC[k]) return tokC[k]; const G = GF.Gfx, [c, x] = G.mk(size, size), im = x.createImageData(size, size), col = alt ? def.alt : def.color, rp = G.ramp(col), r = size / 2 - .5, d = im.data;
+    const k = [def.id, alt, size, player, ghost].join(); if (tokC[k]) return tokC[k]; const G = GF.Gfx, [c, x] = G.mk(size, size), im = x.createImageData(size, size), col = typeof alt === 'string' ? alt : alt ? def.alt : def.color, rp = G.ramp(col), r = size / 2 - .5, d = im.data;
     const set = (i, j, v, a) => { const q = (j * size + i) * 4; d[q] = v[0]; d[q + 1] = v[1]; d[q + 2] = v[2]; d[q + 3] = a == null ? 255 : a; };
-    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const dx = i - r, dy = j - r, m = Math.hypot(dx, dy), n = m / r; if (m > r + .15) continue; const B = G.BAYER[(j & 3) * 4 + (i & 3)] - .5; let v; const lit = (-dx - dy) / (r * 1.6);
-      if (n > .92) v = G.mix(rp[0], [8, 4, 20], .5); else if (n > .74) { v = rp[G.clamp(Math.floor(2.4 + lit * 2.1 + B * .8), 0, 4)]; const ang = Math.atan2(dy, dx) + PI; const seg = player ? Math.floor(ang / TAU * 12) & 1 : 0; if (seg) v = G.mix(v, rp[0], .55); } else if (n > .66) v = rp[lit > 0 ? 0 : 3]; else v = rp[G.clamp(Math.floor(1.9 - lit * 1.2 + (1 - n) * .8 + B * .6), 0, 3)]; set(i, j, v); }
+    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const dx = i - r, dy = j - r, m = Math.hypot(dx, dy), n = player ? Math.max(Math.abs(dx), Math.abs(dx * .5 + dy * .866), Math.abs(dx * .5 - dy * .866)) / (r * .9) : m / r; if (m > r + .15 || n > 1.02) continue; /* player one: a round coin. player two: a six-sided token with a dark face */ const B = G.BAYER[(j & 3) * 4 + (i & 3)] - .5; let v; const lit = (-dx - dy) / (r * 1.6);
+      if (n > .92) v = G.mix(rp[0], [8, 4, 20], .5); else if (n > .74) { v = rp[G.clamp(Math.floor(2.4 + lit * 2.1 + B * .8), 0, 4)]; } else if (n > .66) v = rp[lit > 0 ? 0 : 3]; else if (player) v = G.mix(rp[0], [8, 4, 20], .45 + B * .2); else v = rp[G.clamp(Math.floor(1.9 - lit * 1.2 + (1 - n) * .8 + B * .6), 0, 3)]; set(i, j, v); }
     const E = EMB[def.id], z = Math.max(1, Math.round(size * .56 / 11 * 2) / 2), w = 11 * z, o = Math.round((size - w) / 2), em = (i, j) => i >= 0 && j >= 0 && i < 11 && j < 11 && E[j][i] === '#', hi = rp[4], sh = G.mix(rp[0], [8, 4, 20], .4);
     for (let j = 0; j < Math.ceil(w); j++) for (let i = 0; i < Math.ceil(w); i++) if (em(i / z | 0, j / z | 0)) { const b = o + i + 1, a = o + j + 1; if (!em((i + 1) / z | 0, (j + 1) / z | 0) || 1) set(Math.min(size - 1, b), Math.min(size - 1, a), sh); }
     for (let j = 0; j < Math.ceil(w); j++) for (let i = 0; i < Math.ceil(w); i++) if (em(i / z | 0, j / z | 0)) set(o + i, o + j, j < w * .5 ? hi : rp[3]);
@@ -264,7 +266,8 @@
   function emblem(def, col) { const k = 'e' + def.id + col; if (tokC[k]) return tokC[k]; const [c, x] = GF.Gfx.mk(11, 11); x.fillStyle = col; EMB[def.id].forEach((l, j) => [...l].forEach((ch, i) => { if (ch === '#') x.fillRect(i, j, 1, 1); })); return tokC[k] = c; }
   const dist = (a, b) => { const A = GF.Gfx.rgb(a), B = GF.Gfx.rgb(b); return Math.hypot((A[0] - B[0]) * .8, (A[1] - B[1]) * 1.1, (A[2] - B[2]) * .7); };
   // second player switches to their alternate token when colours are too close
+  const sides = (p, q) => p.def.id === q.def.id ? [TC[p.def.id][p.cos | 0], TC[q.def.id][q.cos | 0]] : [p.def.color, clash(p.def, q.def) ? q.def.alt : q.def.color];
   const clash = (a, b) => a.id === b.id || dist(a.color, b.color) < 125;
 
-  GF.Characters = { LIST, BY, COSTUMES, palette: (d, c) => PAL[d.id][c] || PAL[d.id][0], draw: (r, d, J, p, t, S) => DRAW[d.id](r, J, p, t, S), token, emblem, clash, color: (d, alt) => alt ? d.alt : d.color, cost: d => R.COST[d.ab] };
+  GF.Characters = { LIST, BY, COSTUMES, palette: (d, c) => PAL[d.id][c] || PAL[d.id][0], draw: (r, d, J, p, t, S) => DRAW[d.id](r, J, p, t, S), token, emblem, clash, sides, TC, color: (d, alt) => alt ? d.alt : d.color, cost: d => R.COST[d.ab] };
 })();

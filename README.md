@@ -26,7 +26,7 @@ You only need a free GitHub account and a web browser.
 
 **Link previews:** the picture shown on Facebook and WhatsApp needs a full address. If you use a different address, change the `https://mfurness.github.io/grid-fighters/` lines near the top of `index.html`.
 
-**Changing the game later:** upload the changed files the same way. Players get the new version the second time they open the game. To force everyone to download it again, raise the number in `grid-fighters-2` at the top of `service-worker.js` by one.
+**Changing the game later:** upload the changed files the same way. Players get the new version the second time they open the game. To force everyone to download it again, raise the number in `grid-fighters-3` at the top of `service-worker.js` by one.
 
 ## Install it as an app
 
@@ -53,11 +53,15 @@ When you play alone, both sets of keys work. Keys 1 to 7 drop straight into a co
 - **Two Players:** on one device, with classic or battle rules.
 - **Survival:** endless opponents on one health bar, with a little recovery between fights.
 - **Daily Challenge:** one puzzle a day, the same for everyone, with a scorecard to share.
+- **Training:** hints, undo, a full energy meter and a reset button.
 
 **FIGHT!** on the main menu goes straight into a Battle Mode match, with tips until you win one. The **difficulty slider** next to it applies to every mode against the computer, and Arcade and Survival get harder from wherever you set it. Below Nightmare the computer makes human mistakes, such as missing a block: often on Rookie, rarely on Grandmaster.
 
 Any win can be shared as a "Beat that!" card.
-- **Training:** hints, undo, a full energy meter and a reset button.
+
+**Fight speed** (Settings or the pause menu) is Cinematic, Fast or Turbo. The knockout always plays in full. A tab under the health bar shows whose turn it is. Player one has round tokens and player two has six-sided ones, so they can be told apart without colour.
+
+**Rules** on the fighter screen, and **Special move rules** in the pause menu, explain each special ability.
 
 ## Fighters
 
@@ -75,6 +79,8 @@ Any win can be shared as a "Beat that!" card.
 A special ability can never complete a winning four by itself. In Two Players, all eight are unlocked from the start.
 
 ## Saving
+
+A match that is cut short by a refresh or a closed tab can be carried on the next time the game is opened. Training matches are not kept.
 
 Progress is kept in the player's own browser. Clearing the browser's site data erases it. **Settings > Reset all progress** does the same.
 

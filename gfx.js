@@ -31,24 +31,32 @@
     if (k >= '0' && k <= '9') { l = 0; r = 4; }
     G[k] = { rows, l, w: r - l + 1 };
   }
+  // Taller letters for phones: the same alphabet stretched to 6 x 9, about a third larger
+  const G9 = {}; for (const k in G) {
+    const g = G[k], wide = g.w === 5 && !/[TIY1]/.test(k), dot = /[.:;,]/.test(k), order = dot ? [0, 0, 1, 2, 3, 4, 5, 5, 6] : [0, 1, 1, 2, 3, 4, 5, 5, 6];
+    if (dot) order.splice(0, 9, 0, 0, 0, 1, 2, 3, 4, 5, 6);
+    const rows = order.map(i => { const v = g.rows[i]; return wide ? (v >> 2 << 3) | (v >> 2 & 1) << 2 | v & 3 : v; });
+    G9[k] = { rows, l: g.l, w: wide ? 6 : g.w, n: wide ? 6 : 5 };
+  }
+  const tall = sc => GF.Gfx.tall && (sc || 1) === 1;
   const norm = s => String(s).toUpperCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u2013\u2014]/g, '-').replace(/\u00e9|\u00c9/g, 'E');
-  const chW = c => c === ' ' ? 3 : (G[c] || G['?']).w;
-  function textW(s, sc) { s = norm(s); let w = 0; for (const c of s) w += chW(c) + 1; return Math.max(0, w - 1) * (sc || 1); }
+  const chW = (c, t) => c === ' ' ? t ? 4 : 3 : t ? (G9[c] || G9['?']).w : (G[c] || G['?']).w;
+  function textW(s, sc, t) { s = norm(s); if (t == null) t = tall(sc); let w = 0; for (const c of s) w += chW(c, t) + 1; return Math.max(0, w - 1) * (sc || 1); }
   const atlas = {};
-  function glyph(c, col) {
-    const k = c + col; if (atlas[k]) return atlas[k]; const g = G[c] || G['?'], [cv, x] = mk(g.w, 7); x.fillStyle = col;
-    g.rows.forEach((v, y) => { for (let i = 0; i < g.w; i++) if (v >> 4 - i - g.l & 1) x.fillRect(i, y, 1, 1); }); return atlas[k] = cv;
+  function glyph(c, col, t) {
+    const k = c + col + (t ? '|9' : ''); if (atlas[k]) return atlas[k]; const F = t ? G9 : G, g = F[c] || F['?'], n = g.n || 5, [cv, x] = mk(g.w, t ? 9 : 7); x.fillStyle = col;
+    g.rows.forEach((v, y) => { for (let i = 0; i < g.w; i++) if (v >> n - 1 - i - g.l & 1) x.fillRect(i, y, 1, 1); }); return atlas[k] = cv;
   }
   /* o: {color, align:'l|c|r', shadow, scale} */
   function text(ctx, s, x, y, o) {
-    o = o || {}; s = norm(s); const sc = o.scale || 1, w = textW(s, sc); x = Math.round(o.align === 'c' ? x - w / 2 : o.align === 'r' ? x - w : x); y = Math.round(y);
-    const run = (col, dx, dy) => { let X = x + dx; for (const c of s) { if (c !== ' ') { const g = glyph(c, col); ctx.drawImage(g, X, y + dy, g.width * sc, 7 * sc); } X += (chW(c) + 1) * sc; } };
+    o = o || {}; s = norm(s); const sc = o.scale || 1, t = o.t === 0 ? false : tall(sc), w = textW(s, sc, t); if (t) y -= 1; x = Math.round(o.align === 'c' ? x - w / 2 : o.align === 'r' ? x - w : x); y = Math.round(y);
+    const run = (col, dx, dy) => { let X = x + dx; for (const c of s) { if (c !== ' ') { const g = glyph(c, col, t); ctx.drawImage(g, X, y + dy, g.width * sc, g.height * sc); } X += (chW(c, t) + 1) * sc; } };
     if (o.shadow !== 0) run(o.shadow || '#0a0618', sc, sc); run(o.color || '#fff', 0, 0); return w;
   }
   function wrap(s, w) {
     const out = []; for (const para of String(s).split('\n')) { let l = ''; for (const wd of para.split(' ')) { const t = l ? l + ' ' + wd : wd; if (textW(t) > w && l) { out.push(l); l = wd; } else l = t; } out.push(l); } return out;
   }
-  function para(ctx, s, x, y, w, o) { o = o || {}; const L = wrap(s, w), lh = o.lh || 10; L.forEach((l, i) => text(ctx, l, o.align === 'c' ? x + w / 2 : x, y + i * lh, o)); return L.length * lh; }
+  function para(ctx, s, x, y, w, o) { o = o || {}; const L = wrap(s, w), lh = GF.Gfx.tall ? Math.max(10, o.lh || 10) + 2 : o.lh || 10; L.forEach((l, i) => text(ctx, l, o.align === 'c' ? x + w / 2 : x, y + i * lh, o)); return L.length * lh; }
 
   // -------------------------------------------------- big arcade lettering
   function epx(b, w, h) { // smooth pixel doubling
