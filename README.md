@@ -47,9 +47,9 @@ When you play alone, both sets of keys work. Keys 1 to 7 drop straight into a co
 
 ## Modes
 
-- **Arcade:** eight rivals who get steadily harder. Finish with two continues or fewer to meet the secret boss. Every fighter has an ending.
+- **Arcade:** eight rivals who get steadily harder. Finish with five continues or fewer to meet the secret boss. Each time you lose, that rival starts the next match with 15 less health. Every fighter has an ending.
 - **Quick Fight:** Classic (traditional rules, best of three), Blitz (five seconds a move) or Random Clash.
-- **Battle Mode:** 100 health. Each new three in a row does 10 damage and four in a row is a knockout. Special abilities are on.
+- **Battle Mode:** 100 health. Each new three in a row does 20 damage and four in a row is a knockout. Special abilities are on.
 - **Two Players:** on one device, with classic or battle rules.
 - **Survival:** endless opponents on one health bar, with a little recovery between fights.
 - **Daily Challenge:** one puzzle a day, the same for everyone, with a scorecard to share.
@@ -67,14 +67,14 @@ Any win can be shared as a "Beat that!" card.
 
 | Fighter | Ability | Energy |
 |---|---|---|
-| Blaze | Destroys an enemy token | 80 |
-| Frost | Freezes a column, plus 12 damage, then drops a token | 55 |
+| Blaze | Destroys an enemy token, plus 8 damage | 75 |
+| Wintra | Freezes a column, plus 10 damage, then drops a token | 55 |
 | Volt | Takes two turns in a row | 100 |
-| Shadow | Swaps two neighbouring tokens | 80 |
-| Titan | Smashes out the bottom token of a column, plus 10 damage | 50 |
-| Nova (level 3) | Turns the top enemy token of a column into yours | 100 |
-| Venom (level 5) | Blocks two columns, plus 15 damage | 65 |
-| Phantom (level 7) | Undoes the opponent's last move | 100 |
+| Shadow | Swaps two neighbouring tokens, plus 15 damage | 65 |
+| Titan | Smashes out the bottom token of a column, plus 10 damage | 55 |
+| Nova (level 3) | Turns the top enemy token of a column into yours, plus 8 damage | 95 |
+| Mire (level 5) | Blocks two columns, plus 15 damage | 65 |
+| Phantom (level 7) | Undoes the opponent's last move and heals its damage, for 20 of your own health | 100 |
 
 A special ability can never complete a winning four by itself. In Two Players, all eight are unlocked from the start.
 

@@ -1,7 +1,7 @@
 /* GRID FIGHTERS - offline support. Everything is stored on the first visit,
  * served from the device after that, and refreshed quietly in the background.
  * Change VERSION if you ever want to force every player to download it all again. */
-const VERSION = 'grid-fighters-3';
+const VERSION = 'grid-fighters-4';
 const FILES = ['./', 'index.html', 'style.css', 'main.js', 'game.js', 'screens.js', 'ui.js', 'gfx.js', 'ai.js', 'ai-worker.js', 'characters.js', 'arenas.js', 'animations.js', 'audio.js', 'progression.js', 'manifest.json', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable.png'];
 
 self.addEventListener('install', e => {

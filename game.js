@@ -21,7 +21,7 @@
     human(i) { return this.p[i].ai == null; }
     track(i) { return this.human(i) && i === 0 && !this.o.demo && this.o.mode !== 'versus' && !this.o.training; }
     newBoard() {
-      const o = this.o; this.s = o.puzzle ? Int32Array.from(o.puzzle.state) : R.newState({ battle: o.battle, ab0: this.p[0].def.ab, ab1: this.p[1].def.ab, first: this.first, hp0: o.hp0, hp1: o.hp1 });
+      const o = this.o; this.s = o.puzzle ? Int32Array.from(o.puzzle.state) : R.newState({ battle: o.battle, ab0: this.p[0].def.ab, ab1: this.p[1].def.ab, first: this.first, hp0: o.hp0, hp1: o.hp1, en0: o.en0, en1: o.en1 });
       if (o.training && o.battle) this.s[R.EN] = this.s[R.EN + 1] = 50; this.s0 = this.s.slice(); this.rebuild(); this.winCells = null; this.hpt = [this.s[R.HP], this.s[R.HP + 1]]; this.hist = []; this.target = null; this.koT = 0; this.dim = 0; this.lastDrop = null; this.blockBy = 0; this.movesUsed = 0; this.hints = null;
     }
     rebuild() { this.col = []; for (let c = 0; c < 7; c++) { this.col[c] = []; for (let r = 0; r < 6; r++) { const p = R.cellAt(this.s, c, r); if (p >= 0) this.col[c].push({ p, y: r, vy: 0, ox: 0, oy: 0, fl: 0 }); } } }
@@ -104,7 +104,7 @@
       else if (ab === 9) { this.fx.quake(14); A.play('ko'); this.fx.blink('#ff2c48', .5); for (let c = 0; c < 7; c++) if (this.col[c].length) { boom(c, 0, 10); this.col[c].shift(); } R.apply(this.s, this.s, a); yield .5; }
       else if (ab === 2 || ab === 7) { const cs = ab === 2 ? [t] : [t / 7 | 0, t % 7]; for (const c of cs) { for (let r = 0; r < 6; r += 2) boom(c, r, 9); beam(c, 3); } A.play(ab === 2 ? 'freeze' : 'heavy'); this.blockBy = ab; R.apply(this.s, this.s, a); this.fx.quake(5); yield .4; }
       else if (ab === 3) { R.apply(this.s, this.s, a); for (let i = 0; i < 4; i++) this.fx.bolt(from[0], from[1], this.cx(random() * 6), L.ay, '#ffe03c', .3); this.fx.blink('#fff27a', .4); this.announce('DOUBLE SURGE!', 'gold', { life: .9, sub: 'TWO DROPS' }); yield .3; }
-      else if (ab === 8) { R.apply(this.s, this.s, a); A.play('back'); const now = this.s; let rose = null; for (let c = 0; c < 7; c++) if (R.height(old, c) === R.height(now, c) + 1) rose = rose == null ? c : -1; if (rose != null && rose >= 0) { const tk = this.col[rose][this.col[rose].length - 1]; tk.rise = 1; yield .4; } else yield .15; this.rebuild(); for (const c of this.col) for (const k of c) k.fl = .8; const heal = this.s[R.HP + p] - old[R.HP + p]; if (heal > 0) this.num('+' + heal, me.x, me.y - 92, '#7affb0'); this.hpt = [this.s[R.HP], this.s[R.HP + 1]]; this.announce('REWIND!', 'ghost', { life: .9, sub: 'NOW DROP A TOKEN' }); yield .15; }
+      else if (ab === 8) { R.apply(this.s, this.s, a); A.play('back'); const now = this.s; let rose = null; for (let c = 0; c < 7; c++) if (R.height(old, c) === R.height(now, c) + 1) rose = rose == null ? c : -1; if (rose != null && rose >= 0) { const tk = this.col[rose][this.col[rose].length - 1]; tk.rise = 1; yield .4; } else yield .15; this.rebuild(); for (const c of this.col) for (const k of c) k.fl = .8; const heal = this.s[R.HP + p] - old[R.HP + p]; if (heal) this.num((heal > 0 ? '+' : '') + heal, me.x, me.y - 92, heal > 0 ? '#7affb0' : '#ff5a5a'); this.hpt = [this.s[R.HP], this.s[R.HP + 1]]; this.announce('REWIND!', 'ghost', { life: .9, sub: 'NOW DROP A TOKEN' }); yield .15; }
       this.dim = 0; this.settled(); yield () => this.still();
     }
     fly(g, c, r, dir) { this.debris = this.debris || []; this.debris.push({ p: g.p, x: this.cx(c), y: this.cy(r), vx: dir * 210, vy: -160, t: 0 }); }

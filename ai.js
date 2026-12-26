@@ -20,10 +20,10 @@
     AB_VENOM = 7, AB_PHANTOM = 8, AB_ZERO = 9;
   const PASS = 99, SP = 100;
   // Energy price of each special. Tuned with thousands of AI v AI matches.
-  const COST = [0, 80, 55, 100, 80, 50, 100, 65, 100, 60];
-  // Direct damage dealt by the control specials (it can never finish a fighter)
-  const CHIP = [0, 0, 12, 0, 0, 10, 0, 15, 0, 25];
-  const GAIN = 14, HURT_GAIN = 8, COMBO_DMG = 10;
+  const COST = [0, 75, 55, 100, 65, 55, 95, 65, 100, 60];
+  // Direct damage dealt by a special (it can never finish a fighter)
+  const CHIP = [0, 8, 10, 0, 15, 10, 8, 15, 0, 25];
+  const GAIN = 14, HURT_GAIN = 8, COMBO_DMG = 20, CURSE = 20; // CURSE: the health Phantom pays to rewind
 
   function pop(x) { x -= x >>> 1 & 0x55555555; x = (x & 0x33333333) + (x >>> 2 & 0x33333333); return (x + (x >>> 4) & 0x0F0F0F0F) * 0x01010101 >>> 24; }
   function hasFour(lo, hi) {
@@ -134,7 +134,7 @@
       case AB_VOLT: s[PHASE] = 2; return s;
       case AB_PHANTOM:
         s[0] = s[PREV]; s[1] = s[PREV + 1]; s[2] = s[PREV + 2]; s[3] = s[PREV + 3];
-        s[HP + p] = Math.max(s[HP + p], s[PHP]); s[CANUNDO] = 0; s[PHASE] = 1; return s;
+        s[HP + p] = Math.max(1, Math.max(s[HP + p], s[PHP]) - CURSE); s[CANUNDO] = 0; s[PHASE] = 1; return s;
     }
     settle(s, p); endTurn(s); return s;
   }
@@ -388,7 +388,7 @@
     { name: 'NIGHTMARE', depth: 42, ms: 1700, noise: 0, win: 0, block: 0, trap: 0 }
   ];
   // how hard each Arcade rival and Survival wave is, for each position of the difficulty slider
-  const STORY = ['000001112', '001111223', '001122334', '122233334', '223334444'].map(t => [...t].map(Number));
+  const STORY = ['000000001', '000011112', '001112223', '112223334', '223334444'].map(t => [...t].map(Number));
   const waveLevel = (d, n) => Math.min([2, 3, 4, 4, 4][d], [0, 0, 0, 1, 2][d] + Math.floor(n * [.2, .3, .45, .5, .6][d]));
   function analyse(s, depth, ms, exact) { return s[BATTLE] || s[PHASE] || s[BLK] ? battleRoot(s, depth, ms, exact) : classicRoot(s, depth, ms, exact); }
   function spot(s, p, c) { // how easy a winning drop is to overlook
@@ -437,7 +437,7 @@
   // Best defence, always the same answer for the same position
   function defend(s, depth) { const a = classicRoot(s, depth, 0, true); let b = a.best, bv = -Infinity; for (const c of ORDER) if (a.scores[c] != null && a.scores[c] > bv) { bv = a.scores[c]; b = c; } a.best = b; return a; }
 
-  GF.Rules = { COLS, ROWS, SIZE, HP, EN, TURN, BLK, BLKT, PHASE, AB, BATTLE, RES, MOVES, CANUNDO, PASS, SP, COST, CHIP, GAIN, COMBO_DMG,
+  GF.Rules = { COLS, ROWS, SIZE, HP, EN, TURN, BLK, BLKT, PHASE, AB, BATTLE, RES, MOVES, CANUNDO, PASS, SP, COST, CHIP, GAIN, COMBO_DMG, CURSE,
     newState, apply, legalDrops, legalSpecials, legalActions, canDrop, cellAt, height, winningLines, newTriples, threats, dropMakesFour, hasFour, full };
   GF.AI = { LEVELS, STORY, waveLevel, WIN, analyse, choose, daily, defend, rng, hashStr };
   GF.AI.handle = function (m) {
