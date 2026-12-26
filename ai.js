@@ -376,25 +376,39 @@
   }
 
   // ======================= DIFFICULTY =====================================
+  /* Every level below NIGHTMARE makes human mistakes. Each number is a chance:
+   * win: not noticing its own winning drop, block: not noticing yours,
+   * trap: not noticing that a move hands you the win a turn or two later.
+   * Diagonals are missed more often and straight stacks less often. */
   const LEVELS = [
-    { name: 'ROOKIE', depth: 1, ms: 150, noise: 90, slip: .22 },
-    { name: 'FIGHTER', depth: 3, ms: 250, noise: 45, slip: .08 },
-    { name: 'MASTER', depth: 6, ms: 450, noise: 14, slip: 0 },
-    { name: 'GRANDMASTER', depth: 12, ms: 800, noise: 3, slip: 0 },
-    { name: 'NIGHTMARE', depth: 42, ms: 1700, noise: 0, slip: 0 }
+    { name: 'ROOKIE', depth: 1, ms: 150, noise: 110, win: .55, block: .7, trap: .9 },
+    { name: 'FIGHTER', depth: 2, ms: 250, noise: 60, win: .15, block: .3, trap: .55 },
+    { name: 'MASTER', depth: 4, ms: 450, noise: 28, win: .04, block: .11, trap: .26 },
+    { name: 'GRANDMASTER', depth: 8, ms: 800, noise: 8, win: 0, block: .03, trap: .09 },
+    { name: 'NIGHTMARE', depth: 42, ms: 1700, noise: 0, win: 0, block: 0, trap: 0 }
   ];
+  // how hard each Arcade rival and Survival wave is, for each position of the difficulty slider
+  const STORY = ['000001112', '001111223', '001122334', '122233334', '223334444'].map(t => [...t].map(Number));
+  const waveLevel = (d, n) => Math.min([2, 3, 4, 4, 4][d], [0, 0, 0, 1, 2][d] + Math.floor(n * [.2, .3, .45, .5, .6][d]));
   function analyse(s, depth, ms, exact) { return s[BATTLE] || s[PHASE] || s[BLK] ? battleRoot(s, depth, ms, exact) : classicRoot(s, depth, ms, exact); }
-  function choose(s, level, rnd, opt) {
-    rnd = rnd || Math.random; opt = opt || {}; const L = LEVELS[level], ms = opt.ms || L.ms, depth = opt.depth || L.depth;
-    const drops = legalDrops(s);
-    if (L.slip && drops.length && rnd() < L.slip) return { best: drops[rnd() * drops.length | 0], depth: 0, score: 0, slip: true };
-    if (!s[BATTLE] && s[MOVES] === 0 && level > 1) return { best: 3, depth: 0, score: 0 };
-    const r = analyse(s, depth, ms, L.noise > 0);
-    if (L.noise && Math.abs(r.score) < WIN / 2) {
-      let b = r.best, bv = -Infinity; for (const k in r.scores) { const v = r.scores[k] + (rnd() - .5) * 2 * L.noise; if (v > bv) { bv = v; b = +k; } } r.best = b;
-    }
-    return r;
+  function spot(s, p, c) { // how easy a winning drop is to overlook
+    const t = s.slice(); put(t, p, c, height(t, c)); let k = 1.4; for (const L of winningLines(t, p)) { const dx = L[1][0] - L[0][0], dy = L[1][1] - L[0][1]; k = Math.min(k, !dx ? .6 : !dy ? 1 : 1.4); } return k;
   }
+  const glance = (s, a) => { const t = s.slice(), p = s[TURN]; apply(t, t, a); return t[RES] ? 0 : t[TURN] === p ? beval(t) : -beval(t); }; // judge a move by its looks alone
+  function choose(s, level, rnd, opt) {
+    rnd = rnd || Math.random; opt = opt || {}; const L = typeof level === 'object' ? level : LEVELS[level], ms = opt.ms || L.ms, depth = opt.depth || L.depth, p = s[TURN];
+    if (!s[BATTLE] && s[MOVES] === 0 && !L.block) return { best: 3, depth: 0, score: 0 };
+    const r = analyse(s, depth, ms, L.noise > 0 || L.trap > 0); if (!L.noise && !L.trap) return r;
+    const mine = threats(s, p).filter(c => canDrop(s, c)), yours = threats(s, p ^ 1).filter(c => canDrop(s, c)), sc = {};
+    const missed = (l, chance) => l.length > 0 && l.every(c => rnd() < chance * spot(s, l === mine ? p : p ^ 1, c)); // one look at the board per turn
+    const noWin = missed(mine, L.win), noBlock = missed(yours, L.block);
+    for (const k in r.scores) { let v = r.scores[k]; const a = +k;
+      if (v > WIN / 2 && mine.includes(a) && noWin) v = glance0(s, a);
+      else if (v < -WIN / 2 && (yours.length ? noBlock : rnd() < L.trap)) v = glance(s, a);
+      sc[k] = Math.abs(v) > WIN / 2 ? v : v + (rnd() - .5) * 2 * L.noise; }
+    let b = r.best, bv = -Infinity; for (const k in sc) if (sc[k] > bv) { bv = sc[k]; b = +k; } r.best = b; return r;
+  }
+  const glance0 = () => -60; // an overlooked win is just another dull looking square
 
   // ======================= DAILY PUZZLE ===================================
   function rng(seed) { let a = seed >>> 0; return function () { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -425,7 +439,7 @@
 
   GF.Rules = { COLS, ROWS, SIZE, HP, EN, TURN, BLK, BLKT, PHASE, AB, BATTLE, RES, MOVES, CANUNDO, PASS, SP, COST, CHIP, GAIN, COMBO_DMG,
     newState, apply, legalDrops, legalSpecials, legalActions, canDrop, cellAt, height, winningLines, newTriples, threats, dropMakesFour, hasFour, full };
-  GF.AI = { LEVELS, WIN, analyse, choose, daily, defend, rng, hashStr };
+  GF.AI = { LEVELS, STORY, waveLevel, WIN, analyse, choose, daily, defend, rng, hashStr };
   GF.AI.handle = function (m) {
     const s = m.state && Int32Array.from(m.state);
     if (m.type === 'move') return choose(s, m.level, null, m.opt);
